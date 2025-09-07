@@ -78,6 +78,13 @@ export default function EmployeeManagement({ employees, onEmployeesChange }: Emp
         totalWorkDays: 0,
         totalPresentDays: 0,
         attendanceRate: 0,
+        branchId: 'default-branch',
+        role: {
+          id: 'employee-role',
+          name: 'Employee',
+          permissions: [],
+          level: 1
+        },
       };
       onEmployeesChange([...employees, newEmployee]);
       toast.success('Employee added successfully!');

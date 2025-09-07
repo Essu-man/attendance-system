@@ -3,11 +3,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
-import { Users, Calendar, BarChart3, Settings, Bell, Search, Filter } from 'lucide-react';
+import { Users, Calendar, BarChart3, Settings, Bell, Search, Filter, Building2, Clock, UserCheck, FileText } from 'lucide-react';
 import Dashboard from '@/components/Dashboard';
 import EmployeeManagement from '@/components/EmployeeManagement';
 import AttendanceForm from '@/components/AttendanceForm';
 import Reports from '@/components/Reports';
+import DepartmentManagement from '@/components/DepartmentManagement';
+import LeaveManagement from '@/components/LeaveManagement';
+import OvertimeTracking from '@/components/OvertimeTracking';
+import EmployeeSelfService from '@/components/EmployeeSelfService';
 import { Employee, AttendanceRecord, Notification } from '@/types';
 import { NotificationManager, NotificationTemplates } from '@/utils/notifications';
 import { AnalyticsManager } from '@/utils/analytics';
@@ -162,6 +166,10 @@ export default function Home() {
     { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
     { id: 'attendance', label: 'Take Attendance', icon: Calendar },
     { id: 'employees', label: 'Employees', icon: Users },
+    { id: 'departments', label: 'Departments', icon: Building2 },
+    { id: 'leave', label: 'Leave Management', icon: FileText },
+    { id: 'overtime', label: 'Overtime', icon: Clock },
+    { id: 'self-service', label: 'Self Service', icon: UserCheck },
     { id: 'reports', label: 'Reports', icon: Settings },
   ];
 
@@ -173,8 +181,43 @@ export default function Home() {
         return <AttendanceForm employees={employees} onAttendanceSubmit={handleAttendanceSubmit} />;
       case 'employees':
         return <EmployeeManagement employees={employees} onEmployeesChange={handleEmployeesChange} />;
+      case 'departments':
+        return <DepartmentManagement 
+          departments={[]} 
+          branches={[]} 
+          employees={employees} 
+          onDepartmentsChange={() => {}} 
+          onBranchesChange={() => {}} 
+        />;
+      case 'leave':
+        return <LeaveManagement employees={employees} onUpdateEmployee={(employee) => {
+          const updatedEmployees = employees.map(emp => emp.id === employee.id ? employee : emp);
+          handleEmployeesChange(updatedEmployees);
+        }} />;
+      case 'overtime':
+        return <OvertimeTracking employees={employees} onUpdateEmployee={(employee) => {
+          const updatedEmployees = employees.map(emp => emp.id === employee.id ? employee : emp);
+          handleEmployeesChange(updatedEmployees);
+        }} />;
+      case 'self-service':
+        return <EmployeeSelfService 
+          employees={employees} 
+          attendanceRecords={attendanceRecords}
+          leaveRequests={[]}
+          onUpdateEmployee={(employee) => {
+            const updatedEmployees = employees.map(emp => emp.id === employee.id ? employee : emp);
+            handleEmployeesChange(updatedEmployees);
+          }}
+          onAddAttendanceRecord={(record) => setAttendanceRecords(prev => [...prev, record])}
+          onAddLeaveRequest={(request) => {/* Handle leave request */}}
+        />;
       case 'reports':
-        return <Reports employees={employees} attendanceRecords={attendanceRecords} />;
+        return <Reports 
+          employees={employees} 
+          attendanceRecords={attendanceRecords}
+          branches={[]}
+          departments={[]}
+        />;
       default:
         return <Dashboard employees={employees} attendanceRecords={attendanceRecords} />;
     }
